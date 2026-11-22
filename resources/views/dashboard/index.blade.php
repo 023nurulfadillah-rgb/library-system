@@ -7,8 +7,10 @@
     <p>{{ $appDescription }}</p>
 
     <ul>
-        <li>Jumlah Buku: {{ $totalBooks }}</li>
-        <li>Jumlah Member: {{ $totalMembers }}</li>
         <li>Jumlah Kategori: {{ $totalCategories }}</li>
+        <li>Jumlah Buku: {{ $totalBooks }}</li>
+        <li>Jumlah Anggota: {{ $totalMembers }}</li>
+        <li>Total Transaksi Peminjaman: {{ $totalBorrowings }}</li>
+        <li>Transaksi Masih Berjalan (Dipinjam): {{ $activeBorrowings }}</li>
     </ul>
 @endsection

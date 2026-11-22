@@ -80,6 +80,12 @@ class BookController extends Controller
     {
         Gate::authorize('delete', $book);
 
+        if ($book->borrowingDetails()->exists()) {
+            return redirect()
+                ->route('books.index')
+                ->with('error', 'Buku tidak dapat dihapus karena sudah tercatat dalam riwayat peminjaman.');
+        }
+
         $book->delete();
 
         return redirect()

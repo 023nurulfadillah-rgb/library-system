@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookController;
+use App\Http\Controllers\BorrowingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\DashboardController;
@@ -25,15 +26,24 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Boleh diakses admin dan petugas
+// Fitur perpustakaan: admin dan petugas (harus login)
 Route::middleware('auth')->group(function () {
     Route::resource('books', BookController::class);
     Route::get('/categories', [CategoryController::class, 'index']);
     Route::get('/members', [MemberController::class, 'index']);
     Route::get('/dashboard', [DashboardController::class, 'index']);
+
+    Route::get('/borrowings', [BorrowingController::class, 'index'])
+        ->name('borrowings.index');
+    Route::get('/borrowings/create', [BorrowingController::class, 'create'])
+        ->name('borrowings.create');
+    Route::post('/borrowings', [BorrowingController::class, 'store'])
+        ->name('borrowings.store');
+    Route::post('/borrowings/{borrowing}/return', [BorrowingController::class, 'returnBook'])
+        ->name('borrowings.return');
 });
 
-// Hanya boleh diakses admin
+// Pengelolaan pengguna: hanya admin (Gate manage-users)
 Route::middleware(['auth', 'can:manage-users'])->group(function () {
     Route::get('/users', [UserController::class, 'index'])
         ->name('users.index');
