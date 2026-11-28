@@ -3,14 +3,37 @@
 @section('title', 'Dashboard - Library System')
 
 @section('content')
+
     <h2>{{ $appTitle }}</h2>
     <p>{{ $appDescription }}</p>
 
-    <ul>
-        <li>Jumlah Kategori: {{ $totalCategories }}</li>
-        <li>Jumlah Buku: {{ $totalBooks }}</li>
-        <li>Jumlah Anggota: {{ $totalMembers }}</li>
-        <li>Total Transaksi Peminjaman: {{ $totalBorrowings }}</li>
-        <li>Transaksi Masih Berjalan (Dipinjam): {{ $activeBorrowings }}</li>
-    </ul>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-top: 20px;">
+
+        <div style="background: white; border: 1px solid #ddd; padding: 20px; border-radius: 6px;">
+            <p>Jumlah Kategori</p>
+            <h2>{{ $totalCategories }}</h2>
+        </div>
+
+        <div style="background: white; border: 1px solid #ddd; padding: 20px; border-radius: 6px;">
+            <p>Jumlah Buku</p>
+            <h2>{{ $totalBooks }}</h2>
+        </div>
+
+        <div style="background: white; border: 1px solid #ddd; padding: 20px; border-radius: 6px;">
+            <p>Jumlah Anggota</p>
+            <h2>{{ $totalMembers }}</h2>
+        </div>
+
+        <div style="background: white; border: 1px solid #ddd; padding: 20px; border-radius: 6px;">
+            <p>Total Transaksi Peminjaman</p>
+            <h2>{{ $totalBorrowings }}</h2>
+        </div>
+
+        <div style="background: white; border: 1px solid #ddd; padding: 20px; border-radius: 6px;">
+            <p>Transaksi Masih Berjalan</p>
+            <h2>{{ $activeBorrowings }}</h2>
+        </div>
+
+    </div>
+
 @endsection

@@ -3,6 +3,7 @@
 @section('title', 'Peminjaman - Library System')
 
 @section('content')
+
     <h2>Riwayat Peminjaman</h2>
 
     @if(session('success'))
@@ -13,53 +14,98 @@
         <p style="color: red;">{{ session('error') }}</p>
     @endif
 
-    <a href="{{ route('borrowings.create') }}">+ Peminjaman Baru</a>
+    <p style="margin-bottom: 15px;">
+        <a href="{{ route('borrowings.create') }}"
+           style="background-color: #1d4ed8; color: white; padding: 9px 14px; text-decoration: none; border-radius: 5px;">
+            + Peminjaman Baru
+        </a>
+    </p>
 
     @if(count($borrowings) > 0)
-        <table border="1" cellpadding="6" cellspacing="0" style="margin-top: 10px;">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Anggota</th>
-                    <th>Buku</th>
-                    <th>Tanggal Pinjam</th>
-                    <th>Jatuh Tempo</th>
-                    <th>Tanggal Kembali</th>
-                    <th>Status</th>
-                    <th>Dicatat Oleh</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($borrowings as $borrowing)
-                    <tr>
-                        <td>{{ $borrowing->id }}</td>
-                        <td>{{ $borrowing->member->nama }}</td>
-                        <td>
-                            @foreach($borrowing->details as $detail)
-                                {{ $detail->book->judul }} ({{ $detail->jumlah }})<br>
-                            @endforeach
-                        </td>
-                        <td>{{ $borrowing->tanggal_pinjam->format('d-m-Y') }}</td>
-                        <td>{{ $borrowing->jatuh_tempo->format('d-m-Y') }}</td>
-                        <td>{{ $borrowing->tanggal_kembali?->format('d-m-Y') ?? '-' }}</td>
-                        <td>{{ $borrowing->status === 'borrowed' ? 'Dipinjam' : 'Dikembalikan' }}</td>
-                        <td>{{ $borrowing->user->name }}</td>
-                        <td>
-                            @if($borrowing->status === 'borrowed')
-                                <form action="{{ route('borrowings.return', $borrowing) }}" method="POST" style="display: inline;">
-                                    @csrf
-                                    <button type="submit" onclick="return confirm('Yakin buku ini sudah dikembalikan?')">Kembalikan</button>
-                                </form>
-                            @else
-                                -
-                            @endif
-                        </td>
+
+        <div style="width: 100%; overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; background: white; text-align: left;">
+
+                <thead>
+                    <tr style="background-color: #eaf1fb; color: #172b4d;">
+                        <th style="padding: 12px 6px; width: 45px; text-align: center; border: 1px solid #dbe3ef;">ID</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef;">Anggota</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef;">Buku</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef; text-align: center;">Jumlah</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef;">Tanggal Pinjam</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef;">Jatuh Tempo</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef;">Tanggal Kembali</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef;">Status</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef;">Dicatat Oleh</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef; text-align: center;">Aksi</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+
+                <tbody>
+                    @foreach($borrowings as $borrowing)
+                        <tr>
+                            <td style="padding: 12px 6px; text-align: center; border: 1px solid #dbe3ef;">
+                                {{ $borrowing->id }}
+                            </td>
+
+                            <td style="padding: 12px; border: 1px solid #dbe3ef;">
+                                {{ $borrowing->member->nama }}
+                            </td>
+
+                            <td style="padding: 12px; border: 1px solid #dbe3ef;">
+                                @foreach($borrowing->details as $detail)
+                                    {{ $detail->book->judul }}<br>
+                                @endforeach
+                            </td>
+
+                            <td style="padding: 12px; text-align: center; border: 1px solid #dbe3ef;">
+                                @foreach($borrowing->details as $detail)
+                                    {{ $detail->jumlah }}<br>
+                                @endforeach
+                            </td>
+
+                            <td style="padding: 12px; border: 1px solid #dbe3ef; white-space: nowrap;">
+                                {{ $borrowing->tanggal_pinjam->format('d-m-Y') }}
+                            </td>
+
+                            <td style="padding: 12px; border: 1px solid #dbe3ef; white-space: nowrap;">
+                                {{ $borrowing->jatuh_tempo->format('d-m-Y') }}
+                            </td>
+
+                            <td style="padding: 12px; border: 1px solid #dbe3ef; white-space: nowrap;">
+                                {{ $borrowing->tanggal_kembali?->format('d-m-Y') ?? '-' }}
+                            </td>
+
+                            <td style="padding: 12px; border: 1px solid #dbe3ef;">
+                                {{ $borrowing->status === 'borrowed' ? 'Dipinjam' : 'Dikembalikan' }}
+                            </td>
+
+                            <td style="padding: 12px; border: 1px solid #dbe3ef;">
+                                {{ $borrowing->user->name }}
+                            </td>
+
+                            <td style="padding: 12px; text-align: center; border: 1px solid #dbe3ef;">
+                                @if($borrowing->status === 'borrowed')
+                                    <form action="{{ route('borrowings.return', $borrowing) }}" method="POST">
+                                        @csrf
+                                        <button type="submit"
+                                                onclick="return confirm('Yakin buku ini sudah dikembalikan?')">
+                                            Kembalikan
+                                        </button>
+                                    </form>
+                                @else
+                                    -
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+
+            </table>
+        </div>
+
     @else
         <p>Belum ada transaksi peminjaman.</p>
     @endif
+
 @endsection
