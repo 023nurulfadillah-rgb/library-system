@@ -36,7 +36,8 @@
     </main>
 
     <footer>
-        <p>&copy; {{ date('Y') }} Library System - Nurul Fadillah</p>
+    <p>&copy; {{ date('Y') }} Library System - Proyek UAS PWF</p>
+    <p>Dikembangkan oleh Dahlia Ronauli & Nurul Fadillah</p>
     </footer>
 
 </body>
