@@ -15,8 +15,13 @@
         </div>
 
         <div style="background: white; border: 1px solid #ddd; padding: 20px; border-radius: 6px;">
-            <p>Jumlah Buku</p>
+            <p>Jumlah Judul Buku</p>
             <h2>{{ $totalBooks }}</h2>
+        </div>
+
+        <div style="background: white; border: 1px solid #ddd; padding: 20px; border-radius: 6px;">
+            <p>Jumlah Stok Buku</p>
+            <h2>{{ $totalStock }}</h2>
         </div>
 
         <div style="background: white; border: 1px solid #ddd; padding: 20px; border-radius: 6px;">
@@ -32,6 +37,11 @@
         <div style="background: white; border: 1px solid #ddd; padding: 20px; border-radius: 6px;">
             <p>Transaksi Masih Berjalan</p>
             <h2>{{ $activeBorrowings }}</h2>
+        </div>
+
+        <div style="background: white; border: 1px solid #ddd; padding: 20px; border-radius: 6px;">
+            <p>Buku Sedang Dipinjam</p>
+            <h2>{{ $booksOnLoan }}</h2>
         </div>
 
     </div>
