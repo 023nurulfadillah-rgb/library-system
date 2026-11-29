@@ -29,9 +29,12 @@ Route::post('/logout', [AuthController::class, 'logout'])
 // Fitur perpustakaan: admin dan petugas (harus login)
 Route::middleware('auth')->group(function () {
     Route::resource('books', BookController::class);
-    Route::get('/categories', [CategoryController::class, 'index']);
-    Route::get('/members', [MemberController::class, 'index']);
-    Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/categories', [CategoryController::class, 'index'])
+        ->name('categories.index');
+    Route::get('/members', [MemberController::class, 'index'])
+        ->name('members.index');
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard.index');
 
     Route::get('/borrowings', [BorrowingController::class, 'index'])
         ->name('borrowings.index');
@@ -47,4 +50,10 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'can:manage-users'])->group(function () {
     Route::get('/users', [UserController::class, 'index'])
         ->name('users.index');
+});
+
+// Kelola kategori: hanya admin (Gate manage-categories)
+Route::middleware(['auth', 'can:manage-categories'])->group(function () {
+    Route::resource('categories', CategoryController::class)
+        ->except(['index', 'show']);
 });
