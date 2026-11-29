@@ -8,46 +8,70 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
+    // Menampilkan seluruh data pengguna
     public function index()
     {
-        $users = User::orderBy('name')->get();
+        $users = User::orderBy('created_at', 'desc')->get();
 
-        return view('users.index', compact('users'));
+        return view('users.index', [
+            'users' => $users
+        ]);
     }
 
+    // Menampilkan formulir tambah pengguna
     public function create()
     {
         return view('users.create');
     }
 
+    // Menyimpan pengguna baru
     public function store(Request $request)
     {
-        // Password otomatis di-hash oleh cast 'hashed' pada model User
-        User::create($this->validasi($request));
+        $data = $request->validate([
+            'name' => 'required|string|min:3|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8',
+            'role' => 'required|in:admin,petugas',
+        ]);
+
+        User::create($data);
 
         return redirect()
             ->route('users.index')
-            ->with('success', 'Pengguna berhasil ditambahkan.');
+            ->with('success', 'Pengguna baru berhasil ditambahkan.');
     }
 
+    // Menampilkan formulir edit pengguna
     public function edit(User $user)
     {
-        return view('users.edit', compact('user'));
+        return view('users.edit', [
+            'user' => $user
+        ]);
     }
 
+    // Memperbarui data pengguna
     public function update(Request $request, User $user)
     {
-        $data = $this->validasi($request, $user);
+        $data = $request->validate([
+            'name' => 'required|string|min:3|max:255',
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'password' => 'nullable|string|min:8',
+            'role' => 'required|in:admin,petugas',
+        ]);
 
-        // Password kosong berarti password lama tetap dipakai
+        // Password tidak diganti jika kolom dikosongkan
         if (empty($data['password'])) {
             unset($data['password']);
         }
 
-        // Admin tidak boleh menurunkan role akunnya sendiri
+        // Mencegah admin mengubah role akunnya sendiri
         if ($user->id === auth()->id() && $data['role'] !== 'admin') {
             return back()
-                ->withErrors(['role' => 'Anda tidak dapat mengubah role akun sendiri.'])
+                ->withErrors(['role' => 'Role akun sendiri tidak dapat diubah menjadi Petugas.'])
                 ->withInput();
         }
 
@@ -58,18 +82,17 @@ class UserController extends Controller
             ->with('success', 'Data pengguna berhasil diperbarui.');
     }
 
+    // Menghapus pengguna
     public function destroy(User $user)
     {
+        // Mencegah penghapusan akun sendiri
         if ($user->id === auth()->id()) {
-            return redirect()
-                ->route('users.index')
-                ->with('error', 'Anda tidak dapat menghapus akun sendiri.');
+            return back()->with('error', 'Anda tidak dapat menghapus akun sendiri.');
         }
 
+        // Melindungi riwayat peminjaman
         if ($user->borrowings()->exists()) {
-            return redirect()
-                ->route('users.index')
-                ->with('error', 'Pengguna tidak dapat dihapus karena sudah mencatat peminjaman.');
+            return back()->with('error', 'Pengguna memiliki riwayat peminjaman dan tidak dapat dihapus.');
         }
 
         $user->delete();
@@ -77,26 +100,5 @@ class UserController extends Controller
         return redirect()
             ->route('users.index')
             ->with('success', 'Pengguna berhasil dihapus.');
-    }
-
-    private function validasi(Request $request, ?User $user = null): array
-    {
-        return $request->validate([
-            'name' => 'required|string|min:3|max:255',
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
-            'password' => [$user ? 'nullable' : 'required', 'string', 'min:8'],
-            'role' => 'required|in:admin,petugas',
-        ], [
-            'name.required' => 'Nama wajib diisi.',
-            'name.min' => 'Nama minimal 3 karakter.',
-            'name.max' => 'Nama maksimal 255 karakter.',
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak sesuai.',
-            'email.unique' => 'Email sudah dipakai.',
-            'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'role.required' => 'Role wajib dipilih.',
-            'role.in' => 'Role harus admin atau petugas.',
-        ]);
     }
 }
