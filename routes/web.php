@@ -31,8 +31,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('books', BookController::class);
     Route::get('/categories', [CategoryController::class, 'index'])
         ->name('categories.index');
-    Route::get('/members', [MemberController::class, 'index'])
-        ->name('members.index');
+    Route::resource('members', MemberController::class);
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard.index');
 
@@ -48,8 +47,8 @@ Route::middleware('auth')->group(function () {
 
 // Pengelolaan pengguna: hanya admin (Gate manage-users)
 Route::middleware(['auth', 'can:manage-users'])->group(function () {
-    Route::get('/users', [UserController::class, 'index'])
-        ->name('users.index');
+    Route::resource('users', UserController::class)
+        ->except(['show']);
 });
 
 // Kelola kategori: hanya admin (Gate manage-categories)

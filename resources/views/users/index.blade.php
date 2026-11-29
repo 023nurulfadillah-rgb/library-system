@@ -6,6 +6,18 @@
 
     <h2>Kelola Pengguna</h2>
 
+    @if(session('success'))
+        <p style="color: green;">{{ session('success') }}</p>
+    @endif
+
+    @if(session('error'))
+        <p style="color: red;">{{ session('error') }}</p>
+    @endif
+
+    <p>
+        <a href="{{ route('users.create') }}">+ Tambah Pengguna</a>
+    </p>
+
     @if(count($users) > 0)
 
         <div style="width: 100%; overflow-x: auto;">
@@ -17,6 +29,7 @@
                         <th style="padding: 12px; border: 1px solid #dbe3ef;">Nama Pengguna</th>
                         <th style="padding: 12px; border: 1px solid #dbe3ef;">Email</th>
                         <th style="padding: 12px; border: 1px solid #dbe3ef;">Role</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef;">Aksi</th>
                     </tr>
                 </thead>
 
@@ -37,6 +50,19 @@
 
                             <td style="padding: 12px; border: 1px solid #dbe3ef;">
                                 {{ $user->role }}
+                            </td>
+
+                            <td style="padding: 12px; border: 1px solid #dbe3ef; white-space: nowrap;">
+                                <a href="{{ route('users.edit', $user) }}">Edit</a>
+
+                                @if($user->id !== auth()->id())
+                                    |
+                                    <form action="{{ route('users.destroy', $user) }}" method="POST" style="display: inline;">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" onclick="return confirm('Yakin ingin menghapus pengguna ini?')">Hapus</button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @endforeach

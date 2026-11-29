@@ -6,6 +6,18 @@
 
     <h2>Daftar Anggota</h2>
 
+    @if(session('success'))
+        <p style="color: green;">{{ session('success') }}</p>
+    @endif
+
+    @if(session('error'))
+        <p style="color: red;">{{ session('error') }}</p>
+    @endif
+
+    <p>
+        <a href="{{ route('members.create') }}">+ Tambah Anggota</a>
+    </p>
+
     @if(count($members) > 0)
 
         <div style="width: 100%; overflow-x: auto;">
@@ -18,6 +30,7 @@
                         <th style="padding: 12px; border: 1px solid #dbe3ef;">Nama Anggota</th>
                         <th style="padding: 12px; border: 1px solid #dbe3ef;">No. Telepon</th>
                         <th style="padding: 12px; border: 1px solid #dbe3ef;">Alamat</th>
+                        <th style="padding: 12px; border: 1px solid #dbe3ef;">Aksi</th>
                     </tr>
                 </thead>
 
@@ -42,6 +55,16 @@
 
                             <td style="padding: 12px; border: 1px solid #dbe3ef;">
                                 {{ $member->alamat ?? '-' }}
+                            </td>
+
+                            <td style="padding: 12px; border: 1px solid #dbe3ef; white-space: nowrap;">
+                                <a href="{{ route('members.show', $member) }}">Detail</a> |
+                                <a href="{{ route('members.edit', $member) }}">Edit</a> |
+                                <form action="{{ route('members.destroy', $member) }}" method="POST" style="display: inline;">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" onclick="return confirm('Yakin ingin menghapus anggota ini?')">Hapus</button>
+                                </form>
                             </td>
                         </tr>
                     @endforeach
