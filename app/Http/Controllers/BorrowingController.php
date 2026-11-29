@@ -7,6 +7,7 @@ use App\Models\Borrowing;
 use App\Models\Member;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class BorrowingController extends Controller
 {
@@ -31,33 +32,37 @@ class BorrowingController extends Controller
     {
         $validated = $request->validate([
             'member_id' => 'required|exists:members,id',
-            'book_id' => 'required|exists:books,id',
-            'jumlah' => 'required|integer|min:1',
+            'items' => 'required|array|min:1',
+            'items.*.book_id' => 'required|distinct|exists:books,id',
+            'items.*.jumlah' => 'required|integer|min:1',
         ], [
             'member_id.required' => 'Anggota wajib dipilih.',
             'member_id.exists' => 'Anggota yang dipilih tidak tersedia.',
-            'book_id.required' => 'Buku wajib dipilih.',
-            'book_id.exists' => 'Buku yang dipilih tidak tersedia.',
-            'jumlah.required' => 'Jumlah wajib diisi.',
-            'jumlah.integer' => 'Jumlah harus berupa angka bulat.',
-            'jumlah.min' => 'Jumlah minimal 1.',
+            'items.required' => 'Minimal satu buku harus dipilih.',
+            'items.min' => 'Minimal satu buku harus dipilih.',
+            'items.*.book_id.required' => 'Buku wajib dipilih.',
+            'items.*.book_id.distinct' => 'Buku yang sama tidak boleh dipilih lebih dari sekali.',
+            'items.*.book_id.exists' => 'Buku yang dipilih tidak tersedia.',
+            'items.*.jumlah.required' => 'Jumlah wajib diisi.',
+            'items.*.jumlah.integer' => 'Jumlah harus berupa angka bulat.',
+            'items.*.jumlah.min' => 'Jumlah minimal 1.',
         ]);
 
-        $book = Book::findOrFail($validated['book_id']);
+        DB::transaction(function () use ($validated) {
+            $ids = collect($validated['items'])->pluck('book_id');
+            $books = Book::whereIn('id', $ids)->lockForUpdate()->get()->keyBy('id');
 
-        if ($book->stok < 1) {
-            return back()
-                ->withErrors(['book_id' => 'Stok buku habis, buku tidak dapat dipinjam.'])
-                ->withInput();
-        }
+            // Periksa stok semua buku dulu, sebelum ada data yang disimpan
+            foreach ($validated['items'] as $index => $item) {
+                $book = $books[$item['book_id']];
 
-        if ($book->stok < $validated['jumlah']) {
-            return back()
-                ->withErrors(['jumlah' => 'Stok buku tidak mencukupi.'])
-                ->withInput();
-        }
+                if ($book->stok < $item['jumlah']) {
+                    throw ValidationException::withMessages([
+                        "items.$index.jumlah" => "Stok buku \"{$book->judul}\" tidak mencukupi (tersisa {$book->stok}).",
+                    ]);
+                }
+            }
 
-        DB::transaction(function () use ($validated, $book) {
             $borrowing = Borrowing::create([
                 'user_id' => auth()->id(),
                 'member_id' => $validated['member_id'],
@@ -66,12 +71,14 @@ class BorrowingController extends Controller
                 'status' => 'borrowed',
             ]);
 
-            $borrowing->details()->create([
-                'book_id' => $book->id,
-                'jumlah' => $validated['jumlah'],
-            ]);
+            foreach ($validated['items'] as $item) {
+                $borrowing->details()->create([
+                    'book_id' => $item['book_id'],
+                    'jumlah' => $item['jumlah'],
+                ]);
 
-            $book->decrement('stok', $validated['jumlah']);
+                $books[$item['book_id']]->decrement('stok', $item['jumlah']);
+            }
         });
 
         return redirect()
